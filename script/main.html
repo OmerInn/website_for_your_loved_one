@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel Bir Sayfa ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Pacifico&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #fae8ff 100%);
+            min-height: 100vh;
+            color: #312e81;
+            padding-bottom: 2rem;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .romantic-heading {
+            font-family: 'Pacifico', cursive;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .content-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            box-shadow: 0 5px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-card:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.3);
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .record-spinning {
+            animation: spin 3s linear infinite;
+        }
+
+        .music-box {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #db2777;
+        }
+
+        .heart-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -100px;
+            font-size: 20px;
+            color: #ec4899;
+            animation: float 10s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-1000px) rotate(360deg); opacity: 0; }
+        }
+
+        .love-message-container {
+            position: relative;
+            display: inline-block;
+            padding: 20px;
+        }
+
+        .love-text {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            color: #9d174d;
+            text-shadow: 3px 3px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+        }
+    </style>
+    <script src="https://unpkg.com/tone@14.8.52/build/Tone.js"></script>
+</head>
+<body class="flex flex-col items-center">
+
+    <!-- Kalp Arka Planı -->
+    <div id="heart-background" class="heart-background"></div>
+
+    <header class="text-center py-8 px-4 w-full">
+        <h1 class="romantic-heading text-6xl md:text-8xl text-[#db2777] mb-4 animate-pulse">Sevgilim</h1>
+        <p class="text-xl md:text-2xl font-semibold mb-6">Sana özel hazırladığım bu sayfaya hoş geldin.</p>
+
+        <!-- İlişki Başlangıç Tarihi -->
+        <div class="bg-white/80 backdrop-blur-sm p-4 rounded-xl shadow-lg border border-pink-300 mx-auto max-w-lg mb-8">
+            <label for="startDate" class="block text-lg font-bold text-[#9d174d] mb-2">İlişkimizin Başlangıç Tarihi:</label>
+            <input type="date" id="startDate" value="2024-01-01" 
+                class="w-full p-2 border border-pink-400 rounded-lg text-center font-semibold text-gray-700 focus:ring-pink-500 focus:border-pink-500"
+                onchange="updateLoveCounter()">
+            <div id="loveCounter" class="mt-4 text-2xl font-bold text-violet-600"></div>
+            <p class="text-xs mt-1 text-gray-500">Bu tarihten beri geçen süreyi gösteriyor.</p>
+        </div>
+
+        <!-- Müzik Kutusu -->
+        <div class="music-box rounded-3xl p-6 shadow-2xl inline-block mx-auto mb-10">
+            <h2 class="text-xl font-bold text-[#9d174d] mb-4">Romantik Melodiler</h2>
+            <button id="musicButton" 
+                class="bg-[#ec4899] hover:bg-[#db2777] text-white font-bold rounded-full p-4 shadow-lg transition duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-[#f9a8d4] flex items-center justify-center mx-auto"
+                onclick="startMusic()">
+                <svg id="recordIcon" class="w-12 h-12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21ZM12 17C14.7614 17 17 14.7614 17 12C17 9.23858 14.7614 7 12 7C9.23858 7 7 9.23858 7 12C7 14.7614 9.23858 17 12 17ZM12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" fill="currentColor"/>
+                </svg>
+            </button>
+            <p id="musicStatus" class="mt-2 text-sm font-medium text-gray-700">Müziği Başlat</p>
+        </div>
+    </header>
+
+    <!-- Fotoğraf ve Anılar -->
+    <main class="w-full max-w-6xl p-4 md:p-8">
+        <h2 class="text-4xl romantic-heading text-center mb-10 text-[#9d174d]">En Güzel Anılarımız</h2>
+        <div class="space-y-8">
+            <!-- Örnek Anı 1 -->
+            <div class="content-card bg-white p-6 rounded-xl flex flex-col md:flex-row items-start md:space-x-6">
+                <img src="https://placehold.co/400x300/f87171/ffffff?text=1.+An%C4%B1m%C4%B1z" alt="Fotoğraf" class="w-full md:w-1/3 h-auto object-cover rounded-lg mb-4 md:mb-0">
+                <div class="w-full md:w-2/3">
+                    <h3 class="text-2xl font-bold text-[#db2777] mb-2">Birlikte Geçen Her An</h3>
+                    <p class="text-gray-700">Seninle geçirdiğim her an paha biçilmez bir hazine.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Kalpler ve Emojiler -->
+    <section class="mt-12 w-full max-w-6xl p-4 md:p-8 text-center">
+        <h2 class="text-3xl font-bold text-[#9d174d] mb-6 romantic-heading">Sana Özel Kalpler ve Öpücükler!</h2>
+        <div class="flex flex-col items-center">
+            <div id="currentEmojiMessage" class="love-message-container">
+                <span class="love-text whitespace-nowrap">SENİ ÇOK SEVİYORUM!</span>
+            </div>
+            <div class="text-4xl space-x-4 mt-8" id="baseEmojis">
+                <span class="hover:scale-125 inline-block transition transform duration-300">💋</span>
+                <span class="hover:scale-125 inline-block transition transform duration-300">🌹</span>
+                <span class="hover:scale-125 inline-block transition transform duration-300">🥰</span>
+                <span class="hover:scale-125 inline-block transition transform duration-300">✨</span>
+                <span class="hover:scale-125 inline-block transition transform duration-300">💍</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="mt-10 py-4 w-full text-center text-sm text-[#7e22ce] bg-white/50 shadow-lg">
+        <p>© 2025 - Sadece Senin İçin Yapıldı. ❤️</p>
+    </footer>
+
+    <script src="https://unpkg.com/tone@14.8.52/build/Tone.js"></script>
+    <script>
+        // --- MEVCUT DOM ELEMENTLERİ ---
+        const musicStatus = document.getElementById('musicStatus');
+        const recordIcon = document.getElementById('recordIcon');
+        const startDateInput = document.getElementById('startDate');
+        const loveCounter = document.getElementById('loveCounter');
+
+        // --- SES DEĞİŞKENLERİ ---
+        let player = null;
+        let reverb = null;
+        let isMusicPlaying = false;
+
+        // Yerel sunucudaki müzik dosyası
+        const audioUrl = "https://www.dropbox.com/s/nn3l86zmvmsa1kfel138q/Manu-Chao-Rumba-de-Barcelona.mp3?dl=1";
+
+        // --- MÜZİK FONKSİYONU ---
+        function startMusic() {
+            if (!player) {
+                musicStatus.textContent = "Müzik Yükleniyor...";
+
+                reverb = new Tone.Reverb({ decay: 3, wet: 0.3 }).toDestination();
+
+                player = new Tone.Player({
+                    url: audioUrl,
+                    loop: true,
+                    volume: -10,
+                    onload: () => { musicStatus.textContent = isMusicPlaying ? "Müzik Çalıyor..." : "Müziği Başlat"; },
+                    onerror: (e) => { musicStatus.textContent = "Hata: URL'yi Kontrol Et"; console.error(e); }
+                }).connect(reverb);
+            }
+
+            if (isMusicPlaying) {
+                player.stop();
+                isMusicPlaying = false;
+                musicStatus.textContent = "Müziği Başlat";
+                recordIcon.classList.remove('record-spinning');
+                return;
+            }
+
+            Tone.start().then(() => {
+                if (player.loaded) {
+                    player.start(0);
+                    isMusicPlaying = true;
+                    musicStatus.textContent = "Müzik Çalıyor...";
+                    recordIcon.classList.add('record-spinning');
+                } else {
+                    musicStatus.textContent = "Müzik Henüz Yüklenmedi. Tekrar Deneyin.";
+                }
+            }).catch(e => { console.error(e); musicStatus.textContent = "Başlatma Hatası"; });
+        }
+
+        // --- TARİH SAYACI ---
+        function updateLoveCounter() {
+            const startDateValue = startDateInput.value;
+            if (!startDateValue) { loveCounter.textContent = "Bir tarih seçin."; return; }
+
+            const start = new Date(startDateValue);
+            const now = new Date();
+            if (start > now) { loveCounter.innerHTML = `<span class="text-red-500">Başlangıç gelecekte olamaz!</span>`; return; }
+
+            const diffTime = Math.abs(now - start);
+            const totalDays = Math.floor(diffTime / (1000*60*60*24));
+
+            let years = now.getFullYear() - start.getFullYear();
+            let months = now.getMonth() - start.getMonth();
+            let days = now.getDate() - start.getDate();
+
+            if (days < 0) { months--; const prevMonthLastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate(); days += prevMonthLastDay; }
+            if (months < 0) { years--; months += 12; }
+
+            loveCounter.innerHTML = `
+                <span class="text-[#db2777]">${years} Yıl</span> | 
+                <span class="text-[#ec4899]">${months} Ay</span> | 
+                <span class="text-[#a78bfa]">${days} Gün</span>
+                <div class="text-sm text-gray-600 mt-2">${totalDays} Gündür birlikteyiz!</div>
+            `;
+        }
+
+        // --- ARKA PLAN KALPLERİ ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            const hearts = ['❤️','💖','✨','🥰','🌹'];
+            heart.innerHTML = hearts[Math.floor(Math.random()*hearts.length)];
+            heart.style.left = `${Math.random()*100}vw`;
+            heart.style.animationDuration = `${Math.random()*5+5}s`;
+            heart.style.opacity = '0';
+            heart.style.fontSize = `${Math.random()*15+10}px`;
+            document.getElementById('heart-background').appendChild(heart);
+            heart.addEventListener('animationend', ()=>heart.remove());
+        }
+
+        setInterval(createHeart, 300);
+
+        window.onload = function() {
+            updateLoveCounter();
+            setInterval(updateLoveCounter, 1000*60*60*24);
+        };
+    </script>
+</body>
+</html>
